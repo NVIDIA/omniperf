@@ -76,6 +76,17 @@ class SkillDocsTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(REPO_ROOT)):
                 self.assertIsNone(stale_path.search(path.read_text()))
 
+    def test_nsight_capture_examples_discard_environment(self):
+        guide = REPO_ROOT / "dev" / "docs" / "profiling-guide.md"
+        for path in [guide, *self.skill_files()]:
+            blocks = re.findall(r"^```(?:bash|sh)\n(.*?)^```", path.read_text(), re.M | re.S)
+            for block in blocks:
+                for line in block.replace("\\\n", " ").splitlines():
+                    if re.search(r"\bnsys (?:profile|start)\b", line) and "--help" not in line:
+                        with self.subTest(path=path.relative_to(REPO_ROOT)):
+                            self.assertIn("--discard-environment=true", line.split())
+                            self.assertNotIn("OMNI_PASS=", line)
+
     def test_profiling_guide_alignment_markers(self):
         expected_markers = {
             ".agents/skills/profiling/SKILL.md": [

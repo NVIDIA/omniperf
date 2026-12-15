@@ -930,15 +930,18 @@ Installation path example: `C:\Program Files\NVIDIA Corporation\Nsight Systems <
 
 ### 12.2 Isaac Sim nsys Capture Command
 
+If the workload needs `OMNI_PASS`, load it into the environment before running this command.
+`sudo` must allow the named variables to pass through. `--discard-environment=true` keeps
+environment variables out of the report. Command lines and application output can still
+contain credentials, so keep secrets out of both.
+
 ```bash
 export CARB_PROFILING_PYTHON=1
 
-sudo prlimit --nofile=65536:65536 /bin/bash -c \
-"export OMNI_KIT_ALLOW_ROOT=1; \
- export DISPLAY=:0; \
- export OMNI_PASS='<YOUR_API_KEY>'; \
- export OMNI_USER='\$omni-api-token'; \
- nsys profile \
+sudo --preserve-env=OMNI_PASS,CARB_PROFILING_PYTHON \
+  OMNI_KIT_ALLOW_ROOT=1 DISPLAY=:0 OMNI_USER='$omni-api-token' \
+  prlimit --nofile=65536:65536 -- \
+  nsys profile --discard-environment=true \
     --force-overwrite=true \
     --output=isaacsim_profile \
     --sample=system-wide \
@@ -953,7 +956,7 @@ sudo prlimit --nofile=65536:65536 /bin/bash -c \
     --/app/profilerBackend=nvtx --/app/profilerMask=1 \
     --/plugins/carb.profiler-tracy.plugin/fibersAsThreads=false \
     --/profiler/channels/carb.events/enabled=false \
-    --/profiler/channels/carb.tasking/enabled=false"
+    --/profiler/channels/carb.tasking/enabled=false
 ```
 
 **Key nsys option descriptions:**
@@ -966,6 +969,7 @@ sudo prlimit --nofile=65536:65536 /bin/bash -c \
 | `--cuda-memory-usage=true` | Track CUDA memory usage |
 | `--cuda-graph-trace=graph:host-and-device` | Trace CUDA Graph host+device |
 | `--sample=system-wide` | System-wide CPU sampling |
+| `--discard-environment=true` | Omit the profiled process environment from the report |
 | `--force-overwrite=true` | Overwrite existing output file |
 
 ### 12.3 Isaac Lab nsys Capture Command
@@ -974,7 +978,7 @@ sudo prlimit --nofile=65536:65536 /bin/bash -c \
 sudo OMNI_KIT_ALLOW_ROOT=1 DISPLAY=:0 \
     TRACY_NO_SYS_TRACE=1 TRACY_NO_CALLSTACK=1 \
     CARB_PROFILING_PYTHON=1 \
-    nsys profile \
+    nsys profile --discard-environment=true \
     --force-overwrite=true \
     --output=isaaclab_profile \
     --sample=system-wide \
@@ -1673,7 +1677,7 @@ Running with Nsight Systems:
 NVTX_HOOK_DIR="$PWD/.profiling/nvtx-python"
 PYTHONPATH="$NVTX_HOOK_DIR:${PYTHONPATH:-}" \
 NVTX_PROFILE_PYTHON=1 \
-nsys profile -t nvtx,cuda,osrt \
+nsys profile --discard-environment=true -t nvtx,cuda,osrt \
 uv run python scripts/reinforcement_learning/skrl/train.py \
   --task=Isaac-Velocity-Flat-Anymal-C-v0 --num_envs=1024 --max_iterations=10
 
@@ -1681,7 +1685,7 @@ uv run python scripts/reinforcement_learning/skrl/train.py \
 NVTX_HOOK_DIR="$PWD/.profiling/nvtx-python"
 PYTHONPATH="$NVTX_HOOK_DIR:${PYTHONPATH:-}" \
 NVTX_PROFILE_PYTHON=1 NVTX_PROFILE_INCLUDE=isaaclab,skrl \
-nsys profile -t nvtx,cuda,osrt \
+nsys profile --discard-environment=true -t nvtx,cuda,osrt \
 uv run python scripts/reinforcement_learning/skrl/train.py \
   --task=Isaac-Velocity-Flat-Anymal-C-v0 --num_envs=1024 --max_iterations=10
 ```
