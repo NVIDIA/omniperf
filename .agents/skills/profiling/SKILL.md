@@ -240,11 +240,14 @@ sudo dpkg -i nsight-systems-*.deb
 ```
 
 ### Nsys Command
+
+Pass `--discard-environment=true` to `nsys profile` or to `nsys start` for a separate launch session.
+
 ```bash
 export CARB_PROFILING_PYTHON=1
 NSYS_OUTPUT="kit_profile"
 
-sudo nsys profile \
+sudo nsys profile --discard-environment=true \
   --force-overwrite=true \
   --output="$NSYS_OUTPUT" \
   --sample=system-wide \
@@ -291,15 +294,19 @@ For NVTX zone interpretation and phase detection config, see the `nsys-analyze` 
 ```
 
 **Isaac Sim with Nsight:**
+
+If the workload needs `OMNI_PASS`, load it into the environment before running this command.
+`sudo` must allow the named variables to pass through. `--discard-environment=true` keeps
+environment variables out of the report. Command lines and application output can still
+contain credentials, so keep secrets out of both.
+
 ```bash
 export CARB_PROFILING_PYTHON=1
 
-sudo prlimit --nofile=65536:65536 /bin/bash -c \
-"export OMNI_KIT_ALLOW_ROOT=1; \
- export DISPLAY=:0; \
- export OMNI_PASS='<YOUR_API_KEY>'; \
- export OMNI_USER='\$omni-api-token'; \
- nsys profile \
+sudo --preserve-env=OMNI_PASS,CARB_PROFILING_PYTHON \
+  OMNI_KIT_ALLOW_ROOT=1 DISPLAY=:0 OMNI_USER='$omni-api-token' \
+  prlimit --nofile=65536:65536 -- \
+  nsys profile --discard-environment=true \
    --force-overwrite=true \
    --output=isaacsim_profile \
    --sample=system-wide \
@@ -314,14 +321,14 @@ sudo prlimit --nofile=65536:65536 /bin/bash -c \
    --/app/profilerBackend=nvtx --/app/profilerMask=1 \
    --/plugins/carb.profiler-tracy.plugin/fibersAsThreads=false \
    --/profiler/channels/carb.events/enabled=false \
-   --/profiler/channels/carb.tasking/enabled=false"
+   --/profiler/channels/carb.tasking/enabled=false
 ```
 
 **Isaac Lab with Nsight:**
 ```bash
 sudo OMNI_KIT_ALLOW_ROOT=1 DISPLAY=:0 \
   TRACY_NO_SYS_TRACE=1 TRACY_NO_CALLSTACK=1 CARB_PROFILING_PYTHON=1 \
-  nsys profile --force-overwrite=true --output=isaaclab_profile \
+  nsys profile --discard-environment=true --force-overwrite=true --output=isaaclab_profile \
   --sample=system-wide --trace=cuda,nvtx,vulkan,osrt \
   --gpu-metrics-devices=all --gpuctxsw=true \
   --cuda-memory-usage=true --cuda-graph-trace=graph:host-and-device \

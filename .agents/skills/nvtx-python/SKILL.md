@@ -32,12 +32,14 @@ export PYTHONPATH="$NVTX_SKILL_DIR/scripts:${PYTHONPATH:-}"
 
 ## Usage with Nsight Systems
 
+Use `--discard-environment=true` to keep environment variables out of the report. Keep credentials out of command arguments and application output.
+
 ```bash
 # Capture all Python modules
 NVTX_SKILL_DIR="${NVTX_SKILL_DIR:-$PWD/.agents/skills/nvtx-python}"
 PYTHONPATH="$NVTX_SKILL_DIR/scripts:${PYTHONPATH:-}" \
 NVTX_PROFILE_PYTHON=1 \
-nsys profile -t nvtx,cuda,osrt \
+nsys profile --discard-environment=true -t nvtx,cuda,osrt \
 uv run python scripts/reinforcement_learning/skrl/train.py \
   --task=Isaac-Velocity-Flat-Anymal-C-v0 --num_envs=1024 --max_iterations=10
 
@@ -45,7 +47,7 @@ uv run python scripts/reinforcement_learning/skrl/train.py \
 NVTX_SKILL_DIR="${NVTX_SKILL_DIR:-$PWD/.agents/skills/nvtx-python}"
 PYTHONPATH="$NVTX_SKILL_DIR/scripts:${PYTHONPATH:-}" \
 NVTX_PROFILE_PYTHON=1 NVTX_PROFILE_INCLUDE=isaaclab,skrl \
-nsys profile -t nvtx,cuda,osrt \
+nsys profile --discard-environment=true -t nvtx,cuda,osrt \
 uv run python scripts/reinforcement_learning/skrl/train.py \
   --task=Isaac-Velocity-Flat-Anymal-C-v0 --num_envs=1024 --max_iterations=10
 ```
@@ -87,6 +89,6 @@ The probes are how you confirm the issue and the fix in one run. Drop them once 
 
 If you know exactly which modules/functions to trace, nsys has a built-in option:
 ```bash
-nsys profile --python-functions-trace=... <command>
+nsys profile --discard-environment=true --python-functions-trace=... <command>
 ```
 See the [Nsight Systems User Guide](https://docs.nvidia.com/nsight-systems/UserGuide/index.html) for details.
